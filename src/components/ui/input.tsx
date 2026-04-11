@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
 
 const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
@@ -7,7 +6,10 @@ const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLI
     <input
       type={type}
       className={cn(
-        "flex h-10 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:focus:ring-gray-600",
+        "flex h-9 w-full rounded-[3px] border border-line-strong bg-surface-raised px-2.5 py-1.5 text-sm text-ink placeholder:text-ink-faint",
+        "shadow-[inset_0_1px_0_rgba(55,53,47,0.03)]",
+        "focus:outline-none focus:border-ink-muted focus:ring-1 focus:ring-ink-muted/25",
+        "disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}
@@ -18,20 +20,25 @@ const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLI
 Input.displayName = "Input";
 export { Input };
 
-const Button = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "default" | "outline" | "ghost" }>(
-  ({ className, variant = "default", ...props }, ref) => (
-    <button
-      className={cn(
-        "inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:opacity-50",
-        variant === "default" && "bg-gray-900 text-white hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-200",
-        variant === "outline" && "border border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800",
-        variant === "ghost" && "hover:bg-gray-100 dark:hover:bg-gray-800",
-        className
-      )}
-      ref={ref}
-      {...props}
-    />
-  )
-);
+const Button = React.forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "default" | "outline" | "ghost" }
+>(({ className, variant = "default", ...props }, ref) => (
+  <button
+    className={cn(
+      "inline-flex h-9 items-center justify-center rounded-[3px] px-3 text-sm font-medium transition-colors",
+      "focus:outline-none focus:ring-1 focus:ring-ink-muted/40 focus:ring-offset-1 focus:ring-offset-white",
+      "disabled:pointer-events-none disabled:opacity-50",
+      variant === "default" &&
+        "bg-ink text-white hover:bg-[#2a2824] active:bg-[#1f1d1a]",
+      variant === "outline" &&
+        "border border-line-strong bg-surface-raised text-ink shadow-[0_1px_0_rgba(55,53,47,0.04)] hover:bg-surface active:bg-[#ebeae8]",
+      variant === "ghost" && "text-ink-muted hover:bg-black/[0.04] active:bg-black/[0.06]",
+      className
+    )}
+    ref={ref}
+    {...props}
+  />
+));
 Button.displayName = "Button";
 export { Button };

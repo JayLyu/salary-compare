@@ -1,28 +1,27 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Input, Button } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { OfferData, defaultOffer, calculateOffer, fmt, fmtW, CalculationResult } from '@/lib/calc';
 
 type SectionId = 'salary' | 'insurance' | 'annual' | 'benefits' | 'leave' | 'other';
 
 const SECTIONS: { id: SectionId; title: string }[] = [
-  { id: 'salary', title: '💰 月薪' },
-  { id: 'insurance', title: '🏥 五险一金' },
-  { id: 'annual', title: '📈 年度收入' },
-  { id: 'benefits', title: '🎁 补贴福利' },
-  { id: 'leave', title: '🏖️ 假期' },
-  { id: 'other', title: '⚙️ 其他' },
+  { id: 'salary', title: '月薪' },
+  { id: 'insurance', title: '五险一金' },
+  { id: 'annual', title: '年度收入' },
+  { id: 'benefits', title: '补贴福利' },
+  { id: 'leave', title: '假期' },
+  { id: 'other', title: '其他' },
 ];
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <label className="block text-sm text-gray-500 dark:text-gray-400">
+      <label className="block text-xs text-ink-muted">
         {label}
-        {hint && <span className="text-gray-300 dark:text-gray-600 ml-1 text-xs">{hint}</span>}
+        {hint && <span className="text-ink-faint ml-1">{hint}</span>}
       </label>
       {children}
     </div>
@@ -45,13 +44,13 @@ function NumField({ label, hint, value, onChange, suffix, ...props }: {
           step={props.step ?? 1}
           className={suffix ? 'pr-10' : ''}
         />
-        {suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">{suffix}</span>}
+        {suffix && <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-ink-faint">{suffix}</span>}
       </div>
     </Field>
   );
 }
 
-function OfferForm({ data, onChange, color }: { data: OfferData; onChange: (d: OfferData) => void; color: string }) {
+function OfferForm({ data, onChange }: { data: OfferData; onChange: (d: OfferData) => void }) {
   const [openSections, setOpenSections] = useState<Set<SectionId>>(new Set(['salary', 'insurance']));
 
   const toggle = (id: SectionId) => {
@@ -80,7 +79,7 @@ function OfferForm({ data, onChange, color }: { data: OfferData; onChange: (d: O
           <CardHeader className="cursor-pointer select-none py-3" onClick={() => toggle(sec.id)}>
             <CardTitle className="text-sm flex items-center justify-between">
               {sec.title}
-              <span className="text-gray-300 text-xs">{openSections.has(sec.id) ? '▼' : '▶'}</span>
+              <span className="text-ink-faint text-xs tabular-nums">{openSections.has(sec.id) ? '▾' : '▸'}</span>
             </CardTitle>
           </CardHeader>
           {openSections.has(sec.id) && (
@@ -94,7 +93,7 @@ function OfferForm({ data, onChange, color }: { data: OfferData; onChange: (d: O
               )}
               {sec.id === 'insurance' && (
                 <div className="space-y-3">
-                  <p className="text-xs text-gray-400">个人缴纳比例（常见：养老8% 医疗2% 失业0.5% 公积金7-12%）</p>
+                  <p className="text-xs text-ink-faint leading-relaxed">个人缴纳比例（常见：养老8% 医疗2% 失业0.5% 公积金7-12%）</p>
                   <div className="grid grid-cols-2 gap-3">
                     <NumField label="养老" value={data.pensionRate} onChange={v => u('pensionRate', v)} suffix="%" step={0.5} />
                     <NumField label="医疗" value={data.medicalRate} onChange={v => u('medicalRate', v)} suffix="%" step={0.5} />
@@ -138,8 +137,13 @@ function OfferForm({ data, onChange, color }: { data: OfferData; onChange: (d: O
                     <NumField label="年假" value={data.annualLeave} onChange={v => u('annualLeave', v)} suffix="天" step={1} />
                     <NumField label="病假" value={data.sickLeave} onChange={v => u('sickLeave', v)} suffix="天" step={1} />
                   </div>
-                  <label className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                    <input type="checkbox" checked={data.flexibleWork} onChange={e => u('flexibleWork', e.target.checked)} className="rounded" />
+                  <label className="flex items-center gap-2 text-sm text-ink-muted">
+                    <input
+                      type="checkbox"
+                      checked={data.flexibleWork}
+                      onChange={e => u('flexibleWork', e.target.checked)}
+                      className="size-3.5 rounded-[2px] border-line-strong text-ink accent-ink"
+                    />
                     弹性工作制
                   </label>
                 </div>
@@ -154,7 +158,7 @@ function OfferForm({ data, onChange, color }: { data: OfferData; onChange: (d: O
                     <select
                       value={data.overtimeFrequency}
                       onChange={e => u('overtimeFrequency', e.target.value as OfferData['overtimeFrequency'])}
-                      className="flex h-10 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+                      className="flex h-9 w-full rounded-[3px] border border-line-strong bg-surface-raised px-2.5 text-sm text-ink shadow-[inset_0_1px_0_rgba(55,53,47,0.03)] focus:border-ink-muted focus:outline-none focus:ring-1 focus:ring-ink-muted/25"
                     >
                       <option value="never">从不</option>
                       <option value="rarely">偶尔（~4h/月）</option>
@@ -179,10 +183,16 @@ function OfferForm({ data, onChange, color }: { data: OfferData; onChange: (d: O
 
 function MetricCard({ label, value, sub, highlight }: { label: string; value: string; sub?: string; highlight?: boolean }) {
   return (
-    <div className={`rounded-xl p-4 ${highlight ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900' : 'bg-gray-50 dark:bg-gray-800/50'}`}>
-      <div className="text-xs text-gray-400 dark:text-gray-500 mb-1">{label}</div>
-      <div className={`text-lg font-bold ${highlight ? '' : 'text-gray-900 dark:text-gray-100'}`}>{value}</div>
-      {sub && <div className="text-xs text-gray-400 mt-1">{sub}</div>}
+    <div
+      className={`rounded-[3px] border px-3 py-3 ${
+        highlight
+          ? 'border-ink bg-ink text-white'
+          : 'border-line bg-surface shadow-[inset_0_1px_0_rgba(55,53,47,0.03)]'
+      }`}
+    >
+      <div className={`text-[11px] uppercase tracking-wide mb-1 ${highlight ? 'text-white/70' : 'text-ink-muted'}`}>{label}</div>
+      <div className={`text-base font-semibold tabular-nums tracking-tight ${highlight ? '' : 'text-ink'}`}>{value}</div>
+      {sub && <div className={`text-[11px] mt-1 ${highlight ? 'text-white/60' : 'text-ink-faint'}`}>{sub}</div>}
     </div>
   );
 }
@@ -236,31 +246,33 @@ export default function Home() {
   const pct = (v: number, base: number) => base === 0 ? 0 : ((v / base) * 100).toFixed(1);
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-950">
-      <div className="max-w-lg mx-auto px-4 py-8">
+    <div className="min-h-screen bg-surface">
+      <div className="max-w-lg mx-auto px-4 py-10">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">跳槽薪资对比</h1>
-          <p className="text-sm text-gray-400 mt-1">填入两份 offer，看看值不值得跳</p>
+        <div className="mb-10">
+          <h1 className="text-[1.65rem] font-semibold text-ink tracking-tight leading-tight">跳槽薪资对比</h1>
+          <p className="text-sm text-ink-muted mt-2 leading-relaxed">填入两份 offer，看看值不值得跳</p>
         </div>
 
         {/* Tab switcher for mobile */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-1 p-0.5 mb-8 rounded-[3px] border border-line bg-surface-raised shadow-[0_1px_0_rgba(55,53,47,0.04)]">
           <button
+            type="button"
             onClick={() => setShowCompare(false)}
-            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition ${
-              !showCompare ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900' : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
+            className={`flex-1 py-2 rounded-[2px] text-sm font-medium transition-colors ${
+              !showCompare ? 'bg-ink text-white shadow-sm' : 'text-ink-muted hover:text-ink hover:bg-black/[0.04]'
             }`}
           >
-            📝 填写信息
+            填写信息
           </button>
           <button
+            type="button"
             onClick={() => setShowCompare(true)}
-            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition ${
-              showCompare ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900' : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
+            className={`flex-1 py-2 rounded-[2px] text-sm font-medium transition-colors ${
+              showCompare ? 'bg-ink text-white shadow-sm' : 'text-ink-muted hover:text-ink hover:bg-black/[0.04]'
             }`}
           >
-            📊 对比结果
+            对比结果
           </button>
         </div>
 
@@ -268,16 +280,16 @@ export default function Home() {
           /* Input mode */
           <div className="space-y-6">
             <div>
-              <div className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">方案 A</div>
-              <OfferForm data={offerA} onChange={setOfferA} color="blue" />
+              <div className="text-[11px] font-medium text-ink-faint uppercase tracking-wider mb-2">方案 A</div>
+              <OfferForm data={offerA} onChange={setOfferA} />
             </div>
-            <div className="border-t border-gray-100 dark:border-gray-800" />
+            <div className="border-t border-line" />
             <div>
-              <div className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">方案 B</div>
-              <OfferForm data={offerB} onChange={setOfferB} color="green" />
+              <div className="text-[11px] font-medium text-ink-faint uppercase tracking-wider mb-2">方案 B</div>
+              <OfferForm data={offerB} onChange={setOfferB} />
             </div>
-            <Button className="w-full" onClick={() => setShowCompare(true)}>
-              查看对比结果 →
+            <Button className="w-full h-10 text-[13px]" onClick={() => setShowCompare(true)}>
+              查看对比结果
             </Button>
           </div>
         ) : (
@@ -286,7 +298,7 @@ export default function Home() {
             {/* Diff summary */}
             <Card>
               <CardHeader>
-                <CardTitle>💡 涨跌一览</CardTitle>
+                <CardTitle>涨跌一览</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <Row label="月实收" a={resultA.netMonthly} b={resultB.netMonthly} format={fmt} />
@@ -299,11 +311,15 @@ export default function Home() {
             </Card>
 
             {/* Verdict */}
-            <div className={`p-4 rounded-xl text-center text-sm font-medium ${
-              diff.totalComp > 0 ? 'bg-green-50 text-green-700 dark:bg-green-950/30 dark:text-green-400' :
-              diff.totalComp < 0 ? 'bg-red-50 text-red-700 dark:bg-red-950/30 dark:text-red-400' :
-              'bg-gray-50 text-gray-500'
-            }`}>
+            <div
+              className={`rounded-[3px] border px-4 py-3 text-center text-sm leading-relaxed ${
+                diff.totalComp > 0
+                  ? 'border-ink bg-ink/[0.04] text-ink'
+                  : diff.totalComp < 0
+                    ? 'border-line-strong bg-surface-raised text-ink-muted'
+                    : 'border-line bg-surface-raised text-ink-muted'
+              }`}
+            >
               {diff.totalComp > 0 ? (
                 <>年总薪酬包增加 <strong>{fmt(diff.totalComp)}</strong>（+{pct(diff.totalComp, resultA.totalCompensation)}%）</>
               ) : diff.totalComp < 0 ? (
@@ -315,19 +331,19 @@ export default function Home() {
 
             {/* Detail panels */}
             <div>
-              <div className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">{offerA.label || '方案 A'}</div>
+              <div className="text-[11px] font-medium text-ink-faint uppercase tracking-wider mb-2">{offerA.label || '方案 A'}</div>
               <ResultPanel result={resultA} label={offerA.label} />
             </div>
             <div>
-              <div className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">{offerB.label || '方案 B'}</div>
+              <div className="text-[11px] font-medium text-ink-faint uppercase tracking-wider mb-2">{offerB.label || '方案 B'}</div>
               <ResultPanel result={resultB} label={offerB.label} />
             </div>
 
-            <Button variant="outline" className="w-full" onClick={() => setShowCompare(false)}>
-              ← 修改信息
+            <Button variant="outline" className="w-full h-10 text-[13px]" onClick={() => setShowCompare(false)}>
+              修改信息
             </Button>
 
-            <p className="text-xs text-gray-300 dark:text-gray-600 text-center pb-4">
+            <p className="text-[11px] text-ink-faint text-center pb-4 leading-relaxed">
               计算为粗估，个税按年度汇总简化计算，实际以税务局为准
             </p>
           </div>
@@ -339,15 +355,20 @@ export default function Home() {
 
 function Row({ label, a, b, format, invert }: { label: string; a: number; b: number; format: (v: number) => string; invert?: boolean }) {
   const diff = b - a;
-  const positive = invert ? diff < 0 : diff > 0;
+  const good = diff === 0 ? null : invert ? diff < 0 : diff > 0;
   return (
-    <div className="flex items-center justify-between text-sm">
-      <span className="text-gray-500 dark:text-gray-400 w-20 shrink-0">{label}</span>
-      <span className="text-gray-400 text-xs">{format(a)}</span>
-      <span className={`text-xs font-medium ${diff === 0 ? 'text-gray-400' : positive ? 'text-green-600' : 'text-red-500'}`}>
-        {diff > 0 ? '+' : ''}{format(diff)}
+    <div className="flex items-center justify-between gap-2 text-[13px]">
+      <span className="text-ink-muted w-[4.5rem] shrink-0">{label}</span>
+      <span className="text-ink-faint text-xs tabular-nums shrink-0">{format(a)}</span>
+      <span
+        className={`text-xs font-medium tabular-nums shrink-0 min-w-[4.5rem] text-center ${
+          diff === 0 ? 'text-ink-faint' : good ? 'text-ink' : 'text-ink-faint'
+        }`}
+      >
+        {diff > 0 ? '+' : ''}
+        {format(diff)}
       </span>
-      <span className="text-gray-900 dark:text-gray-100 font-medium w-20 text-right">{format(b)}</span>
+      <span className="text-ink font-medium w-[4.5rem] text-right tabular-nums shrink-0">{format(b)}</span>
     </div>
   );
 }
